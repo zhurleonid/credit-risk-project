@@ -10,9 +10,25 @@ This plan turns the nine-step workflow in [Credit_Risk_Project_Proposal.pdf](Cre
 |---|---|
 | Loan data | Freddie Mac Single-Family Loan-Level Dataset, **sample** version (50,000 loans per origination year) |
 | CRT securities | STACR, to match the Freddie Mac loan data |
+| Reference deal | STACR 2019-DNA4 (structure in [crt/deal.py](crt/deal.py)) |
 | Market data | Bloomberg, but coverage of CRT bonds is **not yet confirmed**; a fallback is defined in Phase 5 |
 | Scope | The whole proposal, at moderate depth |
 | Write-up format | Not decided yet (see Phase 6) |
+
+## Status (17 Nov)
+
+| Item | State |
+|---|---|
+| Phase 0: tranche structure | Done. Taken from the STACR 2019-DNA4 offering document |
+| Phase 0: Freddie Mac sample files | Done. Sample files for 1999–2026 (except 2022) are in `data/raw/freddie/` |
+| Phase 0: Bloomberg check | **Waiting.** Checklist in [docs/bloomberg_check.md](docs/bloomberg_check.md) |
+| Phase 1: macro data | Done. Downloaded from FRED through November 2026 |
+| Phase 1: panel builder | Done. 568,438 loans and 34.7 million loan-months across 15 vintages (2005–2019), performance through June 2026 |
+| Phase 2: models | Done. Out of sample, default AUC is 0.79–0.83. Forward in time from 2012 the model predicts 1.34× actual defaults; from 2015, 0.82× |
+| Phase 3: pool losses | Done. Baseline 10-year pool loss 0.35%; 1.36% with house prices down 20% |
+| Phase 4: tranches | Done. Tables in `results/`, seven charts in `figures/` |
+| Phase 5 | **Blocked on the Bloomberg check** |
+| Phase 1: COVID forbearance | Done. Delinquency is ignored while a loan is in forbearance or flagged for disaster hardship, plus three months after. 2013–2019 default rates fell from 2.6–4.0% to 0.8–1.6%, with no spike in 2020–2021 |
 
 ## Timeline at a glance
 
@@ -34,13 +50,26 @@ Thanksgiving (Nov 26) falls inside Phase 3. Phase 5 market-data collection runs 
 2. Check Bloomberg CRT coverage. Try to pull monthly spread (or discount margin), price and spread duration for 10–20 STACR bonds across the capital structure. The result decides which version of Phase 5 we do.
 3. Pick one real STACR deal. Take its attachment and detachment points and its reference-pool eligibility rules from the offering documents.
 
+**Chosen deal: STACR 2019-DNA4** (closed 22 October 2019, $20.5bn reference pool, original LTV above 60% and up to 80%). It has history through the 2020 spread widening.
+
+| Tranche | Attach–detach (% of pool) | Sold to investors |
+|---|---|---|
+| B-3H | 0.00–0.10 | No, retained first loss |
+| B-2 | 0.10–0.60 | Yes |
+| B-1 | 0.60–1.10 | Yes |
+| M-2 | 1.10–3.00 | Yes |
+| M-1 | 3.00–4.00 | Yes |
+| A-H | 4.00–100 | No, retained senior |
+
+This is an actual-loss deal: tranches are written down by realised losses when a loan is disposed of (short sale, foreclosure sale, REO disposition, charge-off), not by a fixed severity at 180 days delinquent. Fixed severity applied only to the early STACR deals.
+
 **Done when:** sample files are on disk, we know whether Bloomberg has bond-level history, and the tranche structure is written down.
 
 ## Phase 1 — Data and features (Nov 13–19)
 
-1. **Vintages.** Use 2005–2008 (the only real housing stress in the data) plus 2013–2019 (the CRT era).
+1. **Vintages.** Use 2005–2019 with no gap. 2005–2008 is the only real housing stress in the data, 2013–2019 is the CRT era, and 2009–2012 adds prepayment history and allows a clean train/test split by vintage.
 2. **Loan-month panel.** One row per loan per month, with a three-way outcome: active, prepaid, or defaulted.
-3. **Default definition.** The first time a loan is 180 days delinquent, or a credit-related termination (short sale, REO). This mirrors the STACR credit-event idea.
+3. **Default definition.** The first time a loan is 180 days delinquent, or a credit-related termination (short sale, REO). Delinquency during forbearance is not counted (rule in [README.md](README.md)). This is the modeling event. The deal itself recognises loss later, at disposition, so Phase 3 needs a lag between default and loss.
 4. **Macro data from FRED.** State-level FHFA house price index, state unemployment rate, and the 30-year mortgage rate.
 5. **Derived variables.**
    - Current LTV: amortised balance divided by the home value updated with the house price index.
@@ -109,6 +138,7 @@ Names are not assigned yet.
 ## Open items
 
 - Result of the Bloomberg coverage check (Phase 0).
-- Which STACR deal to use as the stylised capital structure (Phase 0).
+- Remaining model limits are listed under "Modeling choices and limits" in [README.md](README.md).
+- Phase 5 needs model spreads for many bonds over time, and tranche average life; neither exists yet.
 - Write-up format and length limits (Phase 6).
 - Who takes which workstream.

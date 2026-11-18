@@ -1,0 +1,3 @@
+source,months,cum_default_%,cum_prepay_%,cum_loss_%,cum_loss_no_lag_%
+model on realised macro path,81,1.153,77.948,0.214,0.223
+actual,81,0.672,81.273,0.012,
