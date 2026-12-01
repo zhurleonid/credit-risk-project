@@ -42,7 +42,7 @@ def distressed_proxy(defaulted):
     return (ahead + behind).values
 
 
-def waterfall(path, classes, loss_col="loss"):
+def waterfall(path, classes, loss_col="loss", distressed=None):
     original = path["original_balance"].iloc[0]
     size = ((classes["detach"] - classes["attach"]) * original).values
     names = list(classes["class"])
@@ -57,7 +57,8 @@ def waterfall(path, classes, loss_col="loss"):
     else:
         scheduled = np.maximum(path["start_balance"].values - path["end_balance"].values - prepaid - defaulted, 0)
     recovery = np.maximum(defaulted - loss, 0)
-    distressed = distressed_proxy(defaulted)
+    # a measured distressed balance can be passed in, otherwise the proxy from the default flow is used
+    distressed = distressed_proxy(defaulted) if distressed is None else np.asarray(distressed)
     cum_loss = 0.0
     rows = []
     for i in range(len(path)):
@@ -174,6 +175,25 @@ def plot_deal(summary, deal, path):
     plt.close()
 
 
+# remaining balance of each class over time, as a share of its original size
+def plot_balances(panels, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, axes = plt.subplots(1, len(panels), figsize=(5.2 * len(panels), 4.6), sharey=True)
+    for ax, (title, flows) in zip(axes, panels):
+        for cls in ["A-H", "M-1", "M-2", "B-1", "B-2"]:
+            f = flows[flows["class"] == cls]
+            ax.plot(pd.to_datetime(f["period"]), f["balance"] / f["size"], label=cls)
+        ax.set_title(title, fontsize=10)
+        ax.set_ylim(0, 1.05)
+    axes[0].set_ylabel("Remaining balance, share of original")
+    axes[0].legend()
+    plt.tight_layout()
+    plt.savefig(path, dpi=120)
+    plt.close()
+
+
 if __name__ == "__main__":
     import sys
     folder = sys.argv[1]
@@ -196,6 +216,11 @@ if __name__ == "__main__":
                                                         balance_now=("balance", "last"))
     to_date["loss_pct"] = 100 * to_date["written"] / to_date["size"]
     to_date["factor_now"] = to_date["balance_now"] / to_date["size"]
+    pick = lambda s, c: flows[(flows["deal"] == "2018-DNA1") & (flows["scenario"] == s) & (flows["lgd_case"] == c)]
+    plot_balances([("2018-DNA1 actual pool, Mar 2018 to Oct 2026", realized),
+                   ("Projected: baseline, post-crisis severity", pick("baseline", "post-crisis LGD")),
+                   ("Projected: severe, crisis severity", pick("severe", "crisis LGD"))],
+                  os.path.join(folder, "tranche_balances_2018-DNA1.png"))
     print("2018-DNA1 actual pool through", real["period"].iloc[-1][:7], "run through the waterfall")
     print(to_date[["loss_pct", "factor_now"]].round(3).to_string())
 
