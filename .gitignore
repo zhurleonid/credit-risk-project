@@ -1,0 +1,28 @@
+# Raw Freddie Mac data: licensed for our use only, and far too large for GitHub.
+# Each teammate downloads it (see README).
+data/stacr/
+data/issuance/
+data/sflld/
+*_lld.txt
+sample_orig_*.txt
+sample_perf_*.txt
+*.zip
+
+# Large or rebuildable files
+data/hpi_master.csv
+data/model_data.parquet
+*.parquet
+*.pkl
+data/tranche_paths.csv
+
+# Python and editor clutter
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+summary.txt
