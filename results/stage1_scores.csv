@@ -1,0 +1,10 @@
+test set,model,default AUC,prepay AUC,CDR tracking error,CPR tracking error,default level vs actual
+2007-08 loans,our model,0.795,0.645,1.969,5.683,0.989
+2007-08 loans,FICO + LTV only,0.697,0.572,2.191,7.766,0.722
+2007-08 loans,constant rates,0.5,0.5,2.179,7.792,0.748
+2012-17 loans,our model,0.794,0.676,1.061,3.342,0.954
+2012-17 loans,FICO + LTV only,0.705,0.485,1.564,8.948,3.812
+2012-17 loans,constant rates,0.5,0.5,1.959,8.432,4.965
+2018-DNA1,our model,0.816,0.713,2.042,7.883,0.674
+2018-DNA1,FICO + LTV only,0.673,0.505,2.243,12.828,2.069
+2018-DNA1,constant rates,0.5,0.5,2.391,12.855,2.478

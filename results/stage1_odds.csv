@@ -1,0 +1,17 @@
+,prepay,default
+fico,1.175,0.681
+orig_ltv,1.165,0.916
+orig_dti,1.032,1.208
+current_ltv,0.711,2.117
+incentive,2.331,1.412
+incentive_pos,0.751,0.766
+burnout,0.759,1.727
+unrate,1.108,1.45
+cashout,0.979,1.142
+investor,0.905,0.945
+single_borrower,0.892,1.211
+age_13_24,1.199,1.243
+age_25_36,1.197,1.348
+age_37_60,1.166,1.35
+age_61_120,1.262,1.202
+age_120p,1.127,1.092

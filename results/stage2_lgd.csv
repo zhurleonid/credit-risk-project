@@ -1,0 +1,7 @@
+era,covid,events,actual,model
+2018-DNA1,forbearance,3595,0.004,0.0
+2018-DNA1,normal,729,0.049,0.046
+crisis,forbearance,342,0.052,0.281
+crisis,normal,15676,0.415,0.414
+post-crisis,forbearance,3623,0.006,0.0
+post-crisis,normal,1453,0.053,0.052
